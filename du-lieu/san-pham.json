@@ -1,17 +1,5 @@
 [
  {
-  "id": "mau-1",
-  "mau": true,
-  "ten": "Đèn dầu kiểu xưa",
-  "moTa": "Thắp lên là nhớ những tối mất điện.",
-  "gia": "",
-  "nhom": "Đồ xưa",
-  "link": "https://shopee.vn/",
-  "anh": "anh/mau-den-dau.webp",
-  "video": "",
-  "ghim": true
- },
- {
   "id": "mau-2",
   "mau": true,
   "ten": "Nồi gang nấu bếp củi",
