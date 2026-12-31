@@ -1,0 +1,50 @@
+[
+ {
+  "id": "mau-1",
+  "mau": true,
+  "ten": "Đèn dầu kiểu xưa",
+  "moTa": "Thắp lên là nhớ những tối mất điện.",
+  "gia": "",
+  "nhom": "Đồ xưa",
+  "link": "https://shopee.vn/",
+  "anh": "anh/mau-den-dau.webp",
+  "video": "",
+  "ghim": true
+ },
+ {
+  "id": "mau-2",
+  "mau": true,
+  "ten": "Nồi gang nấu bếp củi",
+  "moTa": "Kho cá, nấu cơm cháy đều được.",
+  "gia": "",
+  "nhom": "Nhà bếp",
+  "link": "https://shopee.vn/",
+  "anh": "anh/mau-noi-gang.webp",
+  "video": "",
+  "ghim": false
+ },
+ {
+  "id": "mau-3",
+  "mau": true,
+  "ten": "Bát sứ men lam",
+  "moTa": "Cái bát trong phim Cái bát mẻ.",
+  "gia": "",
+  "nhom": "Nhà bếp",
+  "link": "https://shopee.vn/",
+  "anh": "anh/mau-bat-su.webp",
+  "video": "",
+  "ghim": false
+ },
+ {
+  "id": "mau-4",
+  "mau": true,
+  "ten": "Mâm nhôm bày cơm",
+  "moTa": "Đủ chỗ cho cả nhà quây quần.",
+  "gia": "",
+  "nhom": "Đồ xưa",
+  "link": "https://shopee.vn/",
+  "anh": "anh/mau-mam.webp",
+  "video": "",
+  "ghim": false
+ }
+]

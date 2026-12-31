@@ -1,0 +1,60 @@
+name: Cập nhật web
+# Lấy phim mới khoảng 30 phút một lần, và đưa web lên mạng mỗi khi có thay đổi.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: web
+  cancel-in-progress: false
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.dang.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Lấy phim mới
+        run: node cong-cu/lay-video.mjs
+        env:
+          YT_API_KEY: ${{ secrets.YT_API_KEY }}
+      - name: Lấy bài mới trên Page Facebook
+        run: node cong-cu/lay-facebook.mjs
+        env:
+          FB_TOKEN_CHUYEN_QUE: ${{ secrets.FB_TOKEN_CHUYEN_QUE }}
+          FB_TOKEN_NHUNG_NAM: ${{ secrets.FB_TOKEN_NHUNG_NAM }}
+      - name: Lưu danh sách phim
+        id: luu
+        run: |
+          git add du-lieu/video.json du-lieu/facebook.json tai-len
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Cập nhật phim mới"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          echo "moi=1" >> "$GITHUB_OUTPUT"
+      - name: Đóng gói web
+        if: github.event_name != 'schedule' || steps.luu.outputs.moi == '1'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: .
+      - name: Đưa lên mạng
+        id: dang
+        if: github.event_name != 'schedule' || steps.luu.outputs.moi == '1'
+        uses: actions/deploy-pages@v5

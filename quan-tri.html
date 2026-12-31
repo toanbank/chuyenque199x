@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Chủ quán</title>
+<link rel="icon" href="anh/kenh-chuyen-que.jpg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Paytone+One&display=swap">
+<link rel="stylesheet" href="giao-dien.css">
+<style>
+body{background:#f3ead6}
+.khung{padding-block:28px 60px;max-width:1100px}
+.the{background:var(--giay);border-radius:12px;padding:clamp(16px,3vw,28px);margin-top:20px}
+h2{font-size:26px}
+form{display:grid;gap:16px;margin-top:16px}
+label{display:grid;gap:5px;font-weight:600}
+label small{font-weight:400;font-size:14px;color:#6a4a2f}
+input:not([type=checkbox]),textarea{width:100%;min-height:46px;padding:10px 12px;border:2px solid #a58a64;border-radius:8px;background:#fff;color:var(--muc);font:16px "Be Vietnam Pro",sans-serif}
+textarea{min-height:84px;resize:vertical}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--ngoi)}
+.tich{display:flex;align-items:center;gap:10px;min-height:44px}
+.doi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.nut:disabled{opacity:.55;cursor:wait}
+.dong{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid #dcc9a4}
+.dong img{width:72px;height:72px;object-fit:cover;border-radius:8px;background:#ead9b5}
+.dong .viec{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.dong button,.nhe{min-height:44px;padding:6px 14px;border:2px solid #a58a64;border-radius:8px;background:none;color:var(--muc);font:600 15px "Be Vietnam Pro",sans-serif;cursor:pointer}
+.dong button:disabled{opacity:.5}
+.dong a{overflow-wrap:anywhere;font-size:14px}
+#tb{position:sticky;top:60px;z-index:4;margin-top:16px;padding:14px 18px;border-radius:8px;background:var(--la);color:#fff;font-weight:600}
+#tb.loi{background:#8f210f}
+#xem img{max-height:180px;border-radius:8px}
+@media(max-width:820px){#tb{top:8px}.dau{position:static}}
+@media(max-width:600px){.dong{grid-template-columns:72px minmax(0,1fr)}.dong .viec{grid-column:1/-1;justify-content:flex-start}}
+</style>
+</head>
+<body>
+<header class="dau"><a class="tin" href="./"><span>Về trang của quán</span></a><nav><button class="nhe" id="thoat" type="button" style="color:#fff" hidden>Đăng xuất</button></nav></header>
+<main class="khung">
+<h1>Chủ quán</h1>
+<p id="tb" role="status" hidden></p>
+
+<section class="the" id="dang-nhap" hidden>
+  <h2>Đăng nhập</h2>
+  <p>Chỉ cần làm một lần trên mỗi máy. Cách lấy mã nằm trong file HUONG-DAN.md.</p>
+  <form id="f-dn">
+    <label for="kho">Kho GitHub<small>Dạng ten-tai-khoan/ten-kho</small><input id="kho" required pattern="[\w.\-]+/[\w.\-]+" autocomplete="off"></label>
+    <label for="ma">Mã truy cập GitHub<small>Mã được lưu ngay trên máy này. Đừng đăng nhập trên máy người khác.</small><input id="ma" type="password" required autocomplete="current-password"></label>
+    <div><button class="nut">Vào quán</button></div>
+  </form>
+</section>
+
+<div id="lam" hidden>
+<section class="the">
+  <h2 id="td-form">Thêm món hàng</h2>
+  <form id="f-sp">
+    <label for="link">Link Shopee affiliate<input id="link" type="url" required placeholder="https://s.shopee.vn/..."></label>
+    <label for="ten">Tên món hàng<input id="ten" required maxlength="120"></label>
+    <div class="doi">
+      <label for="f-anh">Ảnh<small>Tự thu nhỏ cho nhẹ web</small><input id="f-anh" type="file" accept="image/*"></label>
+      <label for="f-video">Video ngắn (không bắt buộc)<small>MP4, tối đa 25 MB. Thiếu ảnh thì tự lấy một khung hình.</small><input id="f-video" type="file" accept="video/mp4,video/webm,video/quicktime"></label>
+    </div>
+    <div id="xem"></div>
+    <label class="tich" id="o-bo-video" hidden><input id="bo-video" type="checkbox">Bỏ video đang có, chỉ dùng ảnh</label>
+    <div class="doi">
+      <label for="gia">Giá (không bắt buộc)<input id="gia" maxlength="40" placeholder="89.000đ"></label>
+      <label for="nhom">Nhóm hàng<input id="nhom" maxlength="40" list="ds-nhom" placeholder="Nhà bếp"><datalist id="ds-nhom"></datalist></label>
+    </div>
+    <label for="mo-ta">Lời giới thiệu<textarea id="mo-ta" maxlength="300"></textarea></label>
+    <label class="tich"><input id="ghim" type="checkbox">Ghim lên đầu quầy</label>
+    <div class="hai-nut" style="margin-top:0"><button class="nut" id="luu">Đăng lên quầy</button><button class="nhe" id="huy" type="button" hidden>Thôi sửa</button></div>
+  </form>
+</section>
+
+<section class="the"><h2>Hàng trên quầy</h2><div id="ds"></div></section>
+
+<section class="the">
+  <h2>Lời mời và Page Facebook</h2>
+  <form id="f-cd">
+    <label for="tieuDe">Tiêu đề lớn<input id="tieuDe" required maxlength="90"></label>
+    <label for="loiChao">Lời chào<textarea id="loiChao" maxlength="300"></textarea></label>
+    <label for="tieuDeUngHo">Tiêu đề phần ủng hộ<input id="tieuDeUngHo" required maxlength="90"></label>
+    <label for="loiUngHo">Lời mời ủng hộ<textarea id="loiUngHo" maxlength="1200" style="min-height:170px"></textarea></label>
+    <div class="doi" id="o-fb"></div>
+    <div><button class="nut">Lưu thay đổi</button></div>
+  </form>
+</section>
+
+<section class="the"><h2>Phim đang hiện</h2><p>Phim mới tự vào đây. Bấm Ẩn nếu không muốn phim nào hiện trên web.</p><div id="ds-phim"></div></section>
+</div>
+</main>
+<script type="module" src="quan-tri.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{
+ "tieuDe": "Mời bà con ghé quán, mua ủng hộ kênh",
+ "loiChao": "Bà con đang cần sắm gì trên Shopee, xin mua qua link của quán. Giá vẫn vậy, mà kênh có thêm kinh phí làm phim.",
+ "tieuDeUngHo": "Mua một món, góp một thước phim",
+ "loiUngHo": "Mỗi tập phim là nhiều ngày viết chuyện, vẽ tranh, thu tiếng. Nếu bà con đang cần sắm gì trên Shopee, xin ghé mua qua link của quán. Giá bà con trả vẫn như mua bình thường, còn kênh được Shopee chia một phần hoa hồng để làm tập tiếp theo. Cảm ơn bà con nhiều lắm!",
+ "kenh": [
+  {
+   "ma": "chuyen-que",
+   "ten": "Chuyện Quê 199x",
+   "id": "UCck307y4pq7PbEb2h7zIx0A",
+   "diaChi": "@ChuyenQue199x",
+   "anh": "anh/kenh-chuyen-que.jpg",
+   "fb": ""
+  },
+  {
+   "ma": "nhung-nam",
+   "ten": "Chuyện Những Năm 199x",
+   "id": "UCNyOvN_4Vcxd6lSD1TLomzQ",
+   "diaChi": "@ChuyenNhungNam199x",
+   "anh": "anh/kenh-nhung-nam.jpg",
+   "fb": "https://www.facebook.com/1411813112025832"
+  }
+ ],
+ "anVideo": []
+}
