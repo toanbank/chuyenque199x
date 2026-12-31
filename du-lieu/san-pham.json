@@ -1,17 +1,5 @@
 [
  {
-  "id": "mau-2",
-  "mau": true,
-  "ten": "Nồi gang nấu bếp củi",
-  "moTa": "Kho cá, nấu cơm cháy đều được.",
-  "gia": "",
-  "nhom": "Nhà bếp",
-  "link": "https://shopee.vn/",
-  "anh": "anh/mau-noi-gang.webp",
-  "video": "",
-  "ghim": false
- },
- {
   "id": "mau-3",
   "mau": true,
   "ten": "Bát sứ men lam",
