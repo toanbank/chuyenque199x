@@ -41,7 +41,7 @@ Ai có mã này sửa được web, nên đừng gửi cho người khác. Lỡ 
 
 ## Đăng hàng
 
-Dán link Shopee, đặt tên, chọn ảnh hoặc video, bấm **Đăng lên quầy**. Web cập nhật sau một, hai phút.
+Dán link Shopee, đặt tên, chọn ảnh (tối đa 10, chọn nhiều ảnh một lần được) và một video nếu có, bấm **Đăng lên quầy**. Web cập nhật sau một, hai phút.
 
 - Video tối đa 25 MB, nên dùng MP4. Kho GitHub nên giữ dưới 1 GB. Xóa món hàng không giảm dung lượng kho, vì GitHub giữ lại lịch sử, nên dùng video ngắn.
 - Link đặt dưới mô tả video YouTube nên là `https://dia-chi-web/#quay` để người xem vào thẳng quầy hàng.

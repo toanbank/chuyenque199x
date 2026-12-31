@@ -60,6 +60,14 @@ h2{font-size:clamp(28px,3.6vw,44px)}
 .mon{display:flex;flex-direction:column;background:var(--giay);border-radius:12px;overflow:hidden;box-shadow:0 5px 0 #c99426}
 .mon .hinh{position:relative;aspect-ratio:1;background:#ead9b5}
 .mon .hinh img,.mon .hinh video{width:100%;height:100%;object-fit:cover}
+.cuon{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none}
+.cuon::-webkit-scrollbar{display:none}
+.cuon>*{flex:0 0 100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always}
+.lat{position:absolute;top:50%;width:44px;height:44px;margin-top:-22px;border:0;border-radius:50%;background:#fffaf0e6;cursor:pointer}
+.lat::before{content:"";position:absolute;left:50%;top:50%;width:11px;height:11px;margin:-6px 0 0 -8px;border:solid var(--muc);border-width:3px 3px 0 0;transform:rotate(45deg)}
+.lat.truoc{left:8px}.lat.sau{right:8px}
+.lat.truoc::before{margin-left:-4px;transform:rotate(-135deg)}
+.dem{position:absolute;right:10px;top:12px;padding:3px 9px;border-radius:6px;background:#2a1609d9;color:#fff;font-size:14px;font-weight:600}
 .mon .chu{display:flex;flex-direction:column;flex:1;padding:16px 16px 20px}
 .mon h3{font-size:18px;line-height:1.35}
 .mon .mo-ta{font-size:15px;margin-top:4px;white-space:pre-line}
@@ -84,7 +92,7 @@ h2{font-size:clamp(28px,3.6vw,44px)}
 .cac-kenh{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:32px 48px;margin-top:20px}
 .ten-kenh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:14px}
 .ten-kenh img{width:40px;height:40px;border-radius:50%}
-.ten-kenh h3{font-size:17px;flex:1 1 180px}
+.ten-kenh h3{font-size:17px;flex:1 1 calc(100% - 52px)}
 .ten-kenh a{padding:10px 4px;font-size:15px}
 .ds-nho{display:grid;gap:12px}
 .phim h4{margin:18px 0 10px;font-size:15px}
@@ -107,7 +115,6 @@ footer p:first-child{max-width:70ch}
   .ung-ho .khung{padding-top:52vw;min-height:0}
 }
 @media(max-width:560px){
-  .ten-kenh h3{flex-basis:calc(100% - 52px)}
   .ten-kenh a{padding-block:4px;margin-right:12px}
   .hang{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   .mon .chu{padding:12px 10px 16px}
@@ -115,4 +122,4 @@ footer p:first-child{max-width:70ch}
   .mon .nut{padding:10px 6px;font-size:15px}
   .mon .gia{font-size:18px}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){html,.cuon{scroll-behavior:auto}*{transition:none!important}}

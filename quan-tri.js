@@ -6,6 +6,9 @@ const thuTrenMay = ['localhost', '127.0.0.1'].includes(location.hostname);
 const API = thuTrenMay ? '/github-gia' : 'https://api.github.com';
 const MB = 1024 * 1024;
 let kho = '', ma = '', sp = [], cd = {}, phim = [], dangSua = null;
+let anhChon = []; // ảnh đang có trong form: { duong } là ảnh đã trên web, { tep, url } là ảnh vừa chọn
+const TOI_DA = 10;
+const cacAnh = p => [p?.anh, ...(p?.them ?? [])].filter(Boolean);
 
 function bao(chu, loi = false) {
   $('tb').hidden = !chu;
@@ -104,6 +107,12 @@ function veCaiDat() { for (const k of ['tieuDe', 'loiChao', 'tieuDeUngHo', 'loiU
   $('o-fb').innerHTML = cd.kenh.map(k => `<label for="fb-${esc(k.ma)}">Page Facebook ${esc(k.ten)}<input id="fb-${esc(k.ma)}" type="url" pattern="https://([\\w\\-]+\\.)?facebook\\.com/.+" title="Link Page, bắt đầu bằng https://www.facebook.com/" placeholder="https://www.facebook.com/..." value="${esc(k.fb)}"></label>`).join('');
 }
 
+function datAnh(ds) {
+  for (const a of anhChon) if (a.url && !ds.includes(a)) URL.revokeObjectURL(a.url);
+  anhChon = ds;
+  $('xem').innerHTML = ds.map((a, i) => `<figure><img src="${esc(a.url ?? a.duong)}" alt="Ảnh ${i + 1}">${i ? `<button class="nhe" type="button" data-bia="${i}">Làm ảnh bìa</button>` : '<figcaption>Ảnh bìa</figcaption>'}<button class="nhe" type="button" data-bo="${i}">Bỏ ảnh</button></figure>`).join('');
+}
+
 function moSua(p) {
   dangSua = p?.id ?? null;
   $('f-sp').reset();
@@ -111,7 +120,7 @@ function moSua(p) {
   $('luu').textContent = p ? 'Lưu thay đổi' : 'Đăng lên quầy';
   $('huy').hidden = !p;
   $('o-bo-video').hidden = !p?.video;
-  $('xem').innerHTML = p?.anh ? `<img src="${esc(p.anh)}" alt="Ảnh đang dùng">` : '';
+  datAnh(cacAnh(p).map(duong => ({ duong })));
   if (p) {
     for (const [id, k] of [['link', 'link'], ['ten', 'ten'], ['gia', 'gia'], ['nhom', 'nhom'], ['mo-ta', 'moTa']]) $(id).value = p[k] ?? '';
     $('ghim').checked = !!p.ghim;
@@ -134,13 +143,15 @@ async function lam(viec, xong) {
 
 /* Sự kiện */
 $('f-anh').onchange = () => {
-  const t = $('f-anh').files[0];
-  $('xem').innerHTML = '';
-  if (!t) return;
-  const i = new Image();
-  i.alt = 'Ảnh vừa chọn'; i.src = URL.createObjectURL(t);
-  i.onload = () => URL.revokeObjectURL(i.src);
-  $('xem').append(i);
+  const ds = [...anhChon, ...[...$('f-anh').files].map(tep => ({ tep, url: URL.createObjectURL(tep) }))];
+  $('f-anh').value = ''; // để chọn thêm lần nữa được, ảnh đã chọn nằm trong anhChon
+  bao(ds.length > TOI_DA ? `Mỗi món tối đa ${TOI_DA} ảnh, đã giữ ${TOI_DA} ảnh đầu.` : '');
+  datAnh(ds.slice(0, TOI_DA));
+};
+$('xem').onclick = e => {
+  const { bia, bo } = e.target.dataset;
+  if (bia) datAnh([anhChon[bia], ...anhChon.filter((_, i) => i !== +bia)]);
+  if (bo) datAnh(anhChon.filter((_, i) => i !== +bo));
 };
 $('huy').onclick = () => moSua(null);
 
@@ -151,14 +162,26 @@ $('f-sp').onsubmit = e => {
   try { const u = new URL(link); if (u.protocol === 'https:') host = u.hostname; } catch { /* báo bên dưới */ }
   if (!host) return bao('Link phải bắt đầu bằng https://', true);
   if (!/(^|\.)(shopee\.vn|shope\.ee|shp\.ee)$/.test(host) && !confirm(`Link này dẫn tới ${host}, không phải Shopee. Vẫn đăng?`)) return;
-  const tAnh = $('f-anh').files[0], tVideo = $('f-video').files[0], cu = sp.find(p => p.id === dangSua);
-  if (!tAnh && !tVideo && !cu?.anh) return bao('Chọn giúp một ảnh hoặc một video cho món hàng.', true);
+  const dsAnh = anhChon, tVideo = $('f-video').files[0], cu = sp.find(p => p.id === dangSua);
+  if (!dsAnh.length && !tVideo && (!cu?.video || $('bo-video').checked)) return bao('Chọn giúp một ảnh hoặc một video cho món hàng.', true);
   if (tVideo && tVideo.size > 25 * MB) return bao(`Video nặng ${Math.ceil(tVideo.size / MB)} MB, tối đa 25 MB. Hãy cắt ngắn hoặc nén lại.`, true);
   lam(async () => {
     const moi = { ten: $('ten').value.trim(), link, gia: $('gia').value.trim(), nhom: $('nhom').value.trim(), moTa: $('mo-ta').value.trim(), ghim: $('ghim').checked };
-    const bAnh = tAnh ? await nenAnh(tAnh) : null, bKhung = tVideo ? await khungHinh(tVideo) : null;
-    const bo = [];
-    if (bAnh || bKhung) { moi.anh = await taiLen(bAnh ?? bKhung, 'jpg'); bo.push(cu?.anh); }
+    // Đọc và nén hết trước khi tải, để một ảnh hỏng không làm món hàng lên nửa chừng.
+    const blob = [];
+    for (const a of dsAnh) blob.push(a.tep ? await nenAnh(a.tep) : null);
+    const bKhung = tVideo ? await khungHinh(tVideo) : null;
+    const duong = [];
+    for (const [i, a] of dsAnh.entries()) {
+      if (a.tep) bao(`Đang lưu... ảnh ${i + 1}/${dsAnh.length}`);
+      duong.push(a.duong ?? await taiLen(blob[i], 'jpg'));
+    }
+    if (tVideo) bao('Đang lưu... video');
+    // Chỉ có video thì lấy một khung hình làm bìa.
+    if (!duong.length && bKhung) duong.push(await taiLen(bKhung, 'jpg'));
+    moi.anh = duong[0] ?? '';
+    moi.them = duong.slice(1);
+    const bo = cacAnh(cu).filter(x => !duong.includes(x));
     if (tVideo) { moi.video = await taiLen(tVideo, { 'video/webm': 'webm', 'video/quicktime': 'mov' }[tVideo.type] ?? 'mp4'); bo.push(cu?.video); }
     else if ($('bo-video').checked) { moi.video = ''; bo.push(cu?.video); }
     const id = dangSua ?? crypto.randomUUID();
@@ -178,7 +201,7 @@ $('ds').onclick = e => {
   if (v === 'sua') return moSua(p);
   if (v === 'xoa') return confirm(`Xóa "${p.ten}" khỏi quầy?`) && lam(async () => {
     sp = await suaJson('san-pham.json', ds => ds.filter(x => x.id !== p.id), 'Xóa hàng: ' + p.ten);
-    await xoaTep(p.anh); await xoaTep(p.video);
+    for (const t of [...cacAnh(p), p.video]) await xoaTep(t);
     if (dangSua === p.id) moSua(null);
   }, 'Đã xóa.');
   if (v === 'an') return lam(async () => { sp = await suaJson('san-pham.json', ds => ds.map(x => x.id === p.id ? { ...x, an: !p.an } : x), 'Ẩn/hiện: ' + p.ten); }, p.an ? 'Đã hiện lại.' : 'Đã ẩn.');
