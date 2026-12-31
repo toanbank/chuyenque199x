@@ -1,17 +1,5 @@
 [
  {
-  "id": "mau-3",
-  "mau": true,
-  "ten": "Bát sứ men lam",
-  "moTa": "Cái bát trong phim Cái bát mẻ.",
-  "gia": "",
-  "nhom": "Nhà bếp",
-  "link": "https://shopee.vn/",
-  "anh": "anh/mau-bat-su.webp",
-  "video": "",
-  "ghim": false
- },
- {
   "id": "mau-4",
   "mau": true,
   "ten": "Mâm nhôm bày cơm",
