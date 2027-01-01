@@ -112,6 +112,38 @@ $('loc').addEventListener('click', e => {
 });
 veHang();
 
+/* Thẻ ngang: mỗi 5 giây đổi 5 món, hết thì quay lại từ đầu */
+const MOI_LUOT = 5, NHIP = 5000;
+if (hang.length) {
+  const o = $('nam-mon'), nut = $('dung');
+  let dau = 0, dangDung = false, dangXem = false;
+  const luot = tu => Array.from({ length: Math.min(MOI_LUOT, hang.length) }, (_, i) => hang[(tu + i) % hang.length]);
+  const ve = () => {
+    o.innerHTML = luot(dau).map(p => `<a href="${esc(anToan(p.link))}" target="_blank" rel="sponsored nofollow noopener" aria-label="Mua ${esc(p.ten)} trên Shopee"><img src="${esc(p.anh)}" alt=""><span><b>${esc(p.ten)}</b><i>${esc(p.gia || 'Mua')}</i></span></a>`).join('');
+    // Tải trước ảnh của lượt sau để lúc đổi không bị chớp trắng.
+    if (hang.length > MOI_LUOT) for (const p of luot(dau + MOI_LUOT)) new Image().src = p.anh;
+  };
+  o.style.setProperty('--so', Math.min(MOI_LUOT, hang.length));
+  ve();
+  $('the-ngang').hidden = false;
+  if (hang.length > MOI_LUOT) {
+    nut.hidden = false;
+    nut.onclick = () => {
+      dangDung = !dangDung;
+      nut.classList.toggle('chay', dangDung);
+      nut.setAttribute('aria-label', dangDung ? 'Đổi hàng tiếp' : 'Dừng đổi hàng');
+    };
+    // Khách đang rê chuột hoặc chọn món thì đứng yên để không bấm nhầm.
+    o.addEventListener('pointerenter', e => { dangXem = e.pointerType === 'mouse'; });
+    o.addEventListener('pointerleave', () => { dangXem = false; });
+    setInterval(() => {
+      if (dangDung || dangXem || document.hidden || o.contains(document.activeElement)) return;
+      dau = (dau + MOI_LUOT) % hang.length;
+      ve();
+    }, NHIP);
+  }
+}
+
 /* Chia sẻ */
 $('chia-se').addEventListener('click', async () => {
   const url = location.origin + location.pathname;
