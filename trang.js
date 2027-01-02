@@ -62,9 +62,19 @@ $('cac-kenh').innerHTML = kenh.map(k => {
     ${bai.length ? `<h4>Trên Facebook</h4><div class="ds-nho">${bai.map(b => dongBai(b)).join('')}</div>` : ''}</div>`;
 }).join('');
 
+/* Đổi chữ giá ra số: "89.000đ", "89k", "1,2 triệu", "1tr2". Không đọc được thì coi như 0. */
+const soTien = s => {
+  const m = String(s ?? '').toLowerCase().match(/(\d[\d.,]*)\s*(triệu|tr|k|nghìn|ngàn)?(\d)?/);
+  if (!m) return 0;
+  const le = () => parseFloat(m[1].replace(',', '.'));
+  if (/^tr/.test(m[2] ?? '')) return (le() + (m[3] ? m[3] / 10 : 0)) * 1e6;
+  if (m[2]) return le() * 1e3;
+  return +m[1].replace(/\D/g, '');
+};
+
 /* Quầy hàng. Hàng mẫu chỉ hiện khi chạy thử trên máy. */
 const hang = (sp ?? []).filter(p => !p.an && (!p.mau || thuTrenMay))
-  .sort((a, b) => !!b.ghim - !!a.ghim);
+  .sort((a, b) => !!b.ghim - !!a.ghim || soTien(b.gia) - soTien(a.gia)); // ghim trước, rồi giá cao xuống thấp
 const nhom = [...new Set(hang.map(p => p.nhom).filter(Boolean))];
 let chon = '';
 
@@ -72,7 +82,7 @@ function veHang() {
   $('loc').hidden = nhom.length < 2;
   $('loc').innerHTML = ['', ...nhom].map(n => `<button type="button" data-n="${esc(n)}" aria-pressed="${n === chon}">${esc(n || 'Tất cả')}</button>`).join('');
   const ds = hang.filter(p => !chon || p.nhom === chon);
-  $('hang').innerHTML = ds.map(p => {
+  $('hang').innerHTML = ds.map((p, i) => {
     const nhan = p.mau ? 'Hàng mẫu' : p.ghim ? 'Quán chọn' : '';
     const link = `href="${esc(anToan(p.link))}" target="_blank" rel="sponsored nofollow noopener"`;
     const oAnh = a => `<a ${link} tabindex="-1" aria-hidden="true"><img src="${esc(a)}" alt="" loading="lazy"></a>`;
@@ -82,7 +92,7 @@ function veHang() {
       : oAnh(p.anh), ...(p.them ?? []).map(oAnh)];
     const hinh = `<div class="cuon">${o.join('')}</div>` + (o.length > 1
       ? `<button class="lat truoc" type="button" data-huong="-1" aria-label="Ảnh trước của ${esc(p.ten)}" hidden></button><button class="lat sau" type="button" data-huong="1" aria-label="Ảnh sau của ${esc(p.ten)}"></button><span class="dem">1/${o.length}</span>` : '');
-    return `<article class="mon"><div class="hinh">${hinh}${nhan ? `<span class="nhan">${nhan}</span>` : ''}</div>
+    return `<article class="mon" style="--tt:${i % 6}"><div class="hinh">${hinh}${nhan ? `<span class="nhan">${nhan}</span>` : ''}</div>
       <div class="chu"><h3>${esc(p.ten)}</h3>${p.moTa ? `<p class="mo-ta">${esc(p.moTa)}</p>` : ''}${p.gia ? `<p class="gia">${esc(p.gia)}</p>` : ''}
       <span class="cach"></span><a class="nut" ${link} aria-label="Mua ${esc(p.ten)} trên Shopee">Mua ngay</a></div></article>`;
   }).join('') || `<p class="trong">${sp ? 'Quán đang bày hàng, mời bà con quay lại sau ít hôm.' : 'Chưa tải được quầy hàng. Bà con thử tải lại trang giúp quán nhé.'}</p>`;
