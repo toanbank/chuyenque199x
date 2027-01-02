@@ -220,6 +220,9 @@ $('ds-phim').onclick = e => {
   lam(async () => { cd = await suaJson('cai-dat.json', c => ({ ...c, anVideo: an ? c.anVideo.filter(x => x !== id) : [...new Set([...(c.anVideo ?? []), id])] }), 'Ẩn/hiện phim'); }, an ? 'Phim đã hiện lại.' : 'Đã ẩn phim.');
 };
 
+// Mỗi lần kho có thay đổi, GitHub tự lấy phim mới rồi đăng web, nên chỉ cần ghi lại giờ bấm.
+$('lay-phim').onclick = () => lam(async () => { cd = await suaJson('cai-dat.json', c => ({ ...c, goiPhim: new Date().toISOString() }), 'Lấy phim mới'); }, 'Đã gọi lấy phim mới.');
+
 /* Đăng nhập */
 async function vao() {
   const [a, b, c] = await Promise.all(['san-pham.json', 'cai-dat.json', 'video.json'].map(docJson));

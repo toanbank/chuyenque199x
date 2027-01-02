@@ -4,7 +4,7 @@ Web tĩnh, mã nguồn mở (giấy phép MIT), chạy miễn phí trên GitHub 
 
 - Trang cho khán giả: `index.html`
 - Trang chủ quán để đăng hàng: `quan-tri.html`
-- Phim mới: GitHub tự lấy khoảng 30 phút một lần, không cần làm gì
+- Phim mới: GitHub tự lấy, nhưng có khi chậm vài giờ. Muốn lên ngay thì vào trang Chủ quán, bấm **Lấy phim mới ngay**
 
 ## Thử trên máy
 
