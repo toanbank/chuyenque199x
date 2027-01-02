@@ -78,17 +78,26 @@ function veHang() {
     const oAnh = a => `<a ${link} tabindex="-1" aria-hidden="true"><img src="${esc(a)}" alt="" loading="lazy"></a>`;
     // Có video thì video đứng đầu, ảnh bìa làm hình chờ của video.
     const o = [p.video
-      ? `<video src="${esc(p.video)}" ${p.anh ? `poster="${esc(p.anh)}"` : ''} controls playsinline preload="none" aria-label="Video ${esc(p.ten)}"></video>`
+      ? `<div class="o-video"><video src="${esc(p.video)}" ${p.anh ? `poster="${esc(p.anh)}"` : ''} playsinline preload="none" aria-label="Video ${esc(p.ten)}"></video><button class="phat" type="button" aria-label="Xem video ${esc(p.ten)}"></button></div>`
       : oAnh(p.anh), ...(p.them ?? []).map(oAnh)];
     const hinh = `<div class="cuon">${o.join('')}</div>` + (o.length > 1
       ? `<button class="lat truoc" type="button" data-huong="-1" aria-label="Ảnh trước của ${esc(p.ten)}" hidden></button><button class="lat sau" type="button" data-huong="1" aria-label="Ảnh sau của ${esc(p.ten)}"></button><span class="dem">1/${o.length}</span>` : '');
     return `<article class="mon"><div class="hinh">${hinh}${nhan ? `<span class="nhan">${nhan}</span>` : ''}</div>
       <div class="chu"><h3>${esc(p.ten)}</h3>${p.moTa ? `<p class="mo-ta">${esc(p.moTa)}</p>` : ''}${p.gia ? `<p class="gia">${esc(p.gia)}</p>` : ''}
-      <span class="cach"></span><a class="nut" ${link} aria-label="Mua ${esc(p.ten)} trên Shopee">Mua trên Shopee</a></div></article>`;
+      <span class="cach"></span><a class="nut" ${link} aria-label="Mua ${esc(p.ten)} trên Shopee">Mua ngay</a></div></article>`;
   }).join('') || `<p class="trong">${sp ? 'Quán đang bày hàng, mời bà con quay lại sau ít hôm.' : 'Chưa tải được quầy hàng. Bà con thử tải lại trang giúp quán nhé.'}</p>`;
 }
 /* Vuốt hoặc bấm mũi tên để xem các ảnh của món hàng */
 $('hang').addEventListener('click', e => {
+  const phat = e.target.closest('.phat');
+  if (phat) {
+    const v = phat.previousElementSibling;
+    for (const k of document.querySelectorAll('#hang video')) if (k !== v) k.pause();
+    phat.hidden = true;
+    v.controls = true;
+    v.focus();
+    return v.play().catch(l => console.warn('Chưa phát được video', l));
+  }
   const b = e.target.closest('.lat');
   if (!b) return;
   const c = b.parentElement.querySelector('.cuon');
